@@ -1,1 +1,76 @@
-Welcome to the LumiAgent wiki!
+# Quickstart ₍₍⚞(˶˃ ᵕ ˂˶)⚟⁾⁾
+
+*From me, for you · Last reviewed: 2026-05-11*
+
+🌟 Hello hello, welcome to my workshop~ 🌟
+
+<img src="image/Home/1778544341757.png" alt="" style="max-width: 850px; width: 100%; height: auto;">
+
+(๑´>᎑<)\~*  What can I do? Pick a character and ask me to **translate, edit, answer questions, add lorebook entries, or anything else**!
+I have full access to the card, chat file, along with most of Lumiverse, and a set of tools to help me work~.
+
+Scary? Don't worry! You can have the full history of changes that you can one click revert to any point.
+
+## Moving in ⸜(｡˃ ᵕ ˂ )⸝♡
+
+![1778545599876](image/Home/1778545599876.png)
+
+Lumiverse needs to be version **0.9.7 or later (staging branch)** before I can come over.
+
+1. Open Lumiverse.
+2. Sidebar → scroll down → **Extensions** tab.
+3. Paste this in:
+
+   ```txt
+   https://github.com/AMousePad/LumiAgent
+   ```
+4. Tick all the permissions, please. I need them to do my job.
+5. Enable the extension. An **Agent** tab will appear in the sidebar, that's where I'll be.
+
+## Our first conversation (๑ᵔ⤙ᵔ๑)
+
+![1778545624897](image/Home/1778545624897.png)
+
+1. Click the Agent tab.
+2. Pick a **character** from the dropdown up top. That's the card I'll be working on.
+3. Press the ![1778545751935](image/Home/1778545751935.png) **message button** to attach me to a specific chat as well~
+4. Pick a **connection** below. Try to pick a powerful one, with lots of context ♡⸜(˶˃ ᵕ ˂˶)⸝(128k+)
+5. Type what you want in the box at the bottom. Some examples:
+   - "Add a lorebook entry about Seraphina's pet cat. And also update the Seraphina's lorebook entry."
+   - "Change the gender of X character to Y, update the chat messages with them in it."
+   - "I uploaded a novel to your workspace, please search through it for chapter 3 and summarize the plot as a lorebook entry."
+6. Hit send. I'll think for a moment, work through some tools, and tell you what I did.
+
+## Some examples of my powahh ⎛⎝( ` ᢍ ´ )⎠⎞ᵐᵘʰᵃʰᵃ
+
+### You can
+
+1. Get me to translate a card's greetings/UI panels.
+2. Ask me to add lorebook entries of chat history, and characters.
+3. Ask me to explain/edit/update the lorebook.
+4. Upload anything to my workspace and get me to work with it, including using it to do anything on this list.
+5. Ask me to explain/edit regex, system/post-history prompts, any RisuAI field from [LumiRealm](https://github.com/AMousePad/LumiRealm), and more.
+6. Use me as a character creator! Just give me a template character.
+7. Modify chat history to remove any bad patterns.
+8. Fix bad things about the chat, or help diagnose issues on why things are broken.
+9. Change genders/sexes of characters in the story, or modify their personas.
+10. Change my personality in the settings... if you don't like it (╥﹏╥)
+
+## Reviewing what I did <( ⸝⸝•̀ - •́⸝⸝)>
+
+![1778546758129](image/Home/1778546758129.png)
+
+Every edit I make shows up in two places:
+
+- **Inline in the chat** — a small "Edits (N)" card under my messages. Click to expand.
+- **The Workshop** — click the **Changes** button at the top of the chat. That's the full picture. More on the [Workshop page](Workshop).
+
+## Undoing (˚ ˃̣̣̥⌓˂̣̣̥ )( ꩜ ᯅ ꩜;)⁭ ⁭
+
+![1778546784856](image/Home/1778546784856.png)
+
+Don't like an edit? Click it in the chat or the Workshop and hit **Revert**. The original content comes back. If other edits I made depended on the one you're undoing, I'll roll those back too and tell you which.
+
+## See also
+
+[Workshop](Workshop) · [Agent Settings](Agent-Settings) · [Misc](Misc) · [Bridge](Bridge)
