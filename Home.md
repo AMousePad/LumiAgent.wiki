@@ -9,7 +9,7 @@
 (๑´>᎑<)\~*  What can I do? Pick a character and ask me to **translate, edit, answer questions, add lorebook entries, or anything else**!
 I have full access to the card, chat file, along with most of Lumiverse, and a set of tools to help me work~.
 
-Scary? Don't worry! You can have the full history of changes that you can one click revert to any point.
+Scary? Don't worry! You can have the full history of changes that you can one [click revert](https://github.com/AMousePad/LumiAgent/wiki/Workshop) to any point.
 
 ## Moving in ⸜(｡˃ ᵕ ˂ )⸝♡
 
