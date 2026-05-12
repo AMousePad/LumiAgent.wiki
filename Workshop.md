@@ -19,6 +19,8 @@ Click a card to expand the full diff. Hit **Revert** to undo just that edit. If 
 
 If you change your mind right after a revert, there's an **Undo revert** button. It works as long as nothing else has written to that field since.
 
+In the chat itself, every reply that touched the card has its own little **Edits (N)** card. Open it and you'll see a **Revert all** button that undoes every edit from that single reply in one click, handy when a whole answer went sideways and you want a clean slate from that turn.
+
 ## Files (｡·  v  ·｡) ?
 
 ![1778548342144](image/Workshop/1778548342144.png)

@@ -1,6 +1,6 @@
 # Tools and Capabilities (｡• ᵕ •｡)♡
 
-*From me, for you · Last reviewed: 2026-05-11*
+*From me, for you · Last reviewed: 2026-05-12*
 
 This is everything I can do. If you ever wonder "can I see X?" or "can I change Y?", scroll down ⸜(˶˃ ᵕ ˂˶)⸝
 
@@ -51,206 +51,133 @@ And I don't have all of this in my memory at once silly, that's what the tool ca
 
 ## The tool catalogue ٩(ˊᗜˋ*)و
 
-Below is every individual tool I have, grouped by purpose. You won't normally need to know these names, but they're here if you're curious.
+The full list of tools I can call. You won't normally need to know any of these names — I pick them for you ⸜(˶˃ ᵕ ˂˶)⸝
 
-### Looking around the card
+### The everyday ones
 
-| Tool | What it does |
-| --- | --- |
-| `list_world_books` | All of your world books, attached or not. |
-| `list_world_book_entries` | Entries in this character's world books, metadata only. |
-| `list_regex_scripts` | Regex scripts on this character, metadata only. |
-| `list_alternate_greetings` | The list of alternate greetings on the card. |
-| `list_extension_keys` | Paths under `character.extensions.*` (custom extension data). |
-| `list_chats_for_character` | Every chat for the active character. |
-| `list_external_providers` | Other extensions exposing their data through the lumiagent bridge. |
-
-### Searching inside the card
+These are what I reach for on almost every task.
 
 | Tool | What it does |
 | --- | --- |
-| `grep_card` | Regex search across every field on the card and its world books / regex scripts / extensions. |
-| `survey_cjk` | Group every Korean/Japanese/Chinese run by exact string (essential before translation). |
-| `count_cjk_chars` | Per-script CJK count for any string. |
-| `test_regex` | Compile a regex and try it against a sample. |
-| `grep_chat_messages` | Regex search across messages in a chat. |
+| `read` | Show me any field on the card. |
+| `edit` | Find and replace inside one field. |
+| `rewrite` | Overwrite a field wholesale. Good for full translations and big rewrites. |
+| `set` | Change non-text values: a toggle, a number, a whole object. |
+| `list` | Browse: regex scripts, world books, lorebook entries, greetings, anything in extensions. |
+| `inspect` | Quick stats on a field: size, line count, encoding quirks, a peek at the contents. |
+| `grep` | Regex across every field on the card. |
 
-### Stats (call before reading anything big)
-
-Every "read big thing" has a stats sibling that returns size + a peek so I don't blow context reading blind.
-
-| Tool | What it does |
-| --- | --- |
-| `chat_stats` | Total messages, role distribution, longest message, first/last timestamp. |
-| `character_field_stats` | Char/line count + 200-char peek for one character text field. |
-| `world_book_stats` / `world_book_entry_stats` | Totals + per-entry size + peek. |
-| `regex_scripts_overview` / `regex_script_stats` | Totals + per-script size + peek. |
-| `character_extension_stats` | Type/size/keys breakdown for any path under `extensions.*`. |
-
-### Reading
+### Translation helpers
 
 | Tool | What it does |
 | --- | --- |
-| `read_character_field` | One text field, line-numbered, paginated. |
-| `read_alternate_greeting` | By position. |
-| `read_world_book_entry` | One entry's content + metadata. |
-| `read_regex_script_meta` | All non-content fields of a regex script. |
-| `read_regex_script_field` | The find pattern or the replacement string. |
-| `read_character_extension` | Any path under `character.extensions.*`. |
-| `list_chat_messages` | Paginated chat metadata with 80-char snippets. |
-| `read_pinned_chat_messages` / `read_chat_messages` | The actual message contents. |
-| `read_external_item` | One item from another extension's surface (modules, etc.). |
+| `audit_card_coverage` | Walks every text field and reports what Korean / Japanese / Chinese is left. I run this before claiming a translation is done. |
+| `survey_cjk` | Groups every Korean / Japanese / Chinese run on the card by exact string. Useful before a big translation pass. |
+| `apply_glossary` | Multi-replacement across every field in one shot, with safety rails for short CJK keys. |
 
-### Editing (find / replace)
-
-These all check that I read the field first within the last 10 minutes so I don't edit blind.
+### Adding and removing
 
 | Tool | What it does |
 | --- | --- |
-| `edit_character_field` | Targeted find/replace in a character text field. |
-| `edit_alternate_greeting` | By index. |
-| `edit_world_book_entry` | Patch one entry's content. |
-| `edit_regex_script_field` | Patch the find pattern or the replacement. |
-| `edit_character_extension` | Patch a value at a path under `extensions.*`. |
-| `edit_external_item` | Find/replace through the cross-extension bridge. |
+| Add / remove a greeting | `create_alternate_greeting` / `delete_alternate_greeting` |
+| Add / remove a lorebook entry | `create_world_book_entry` / `delete_world_book_entry` |
+| Add / remove a regex script | `create_regex_script` / `delete_regex_script` |
+| Patch multiple top-level fields at once | `update_character` |
 
-### Wholesale rewriting (one call, no find string)
-
-Best for full translations or full tone refactors where find/replace would fail on tiny byte differences.
+### My edits, my responsibility
 
 | Tool | What it does |
 | --- | --- |
-| `rewrite_alternate_greeting` | Overwrite a whole greeting in one call. |
-| `rewrite_world_book_entry` | Overwrite a whole lorebook entry in one call. |
-| `update_character` | Overwrite any number of top-level fields at once. |
-| `update_world_book_entry` / `update_regex_script` | Replace metadata wholesale. |
-| `update_character_extension` | Replace a value at a path. |
-| `update_external_item` | Wholesale replace through the bridge. |
+| `list_my_edits` | Everything I've changed in this session. |
+| `revert_my_edits` | Roll back my own edits, one or many. |
+| `squash_my_edits` | Combine a chunk of edits into a single revertable patch. |
 
-### Creating and deleting
+### Reading and searching chats
 
 | Tool | What it does |
 | --- | --- |
-| `create_world_book_entry` | New entry, defaults to the character's first attached WB. |
-| `delete_world_book_entry` | Captured for revert. |
-| `create_alternate_greeting` / `delete_alternate_greeting` | Append or insert / by index. |
-| `create_regex_script` / `delete_regex_script` | Character-scoped. |
+| `read_pinned_chat_messages` / `read_chat_messages` | The contents of a chat. |
+| `list_chat_messages` | Quick paginated chat overview. |
+| `chat_stats` | Totals, role mix, longest message, timestamps. |
+| `grep_chat_messages` | Regex across messages. |
+| `list_chats_for_character` | All chats for this character. |
 
-### Glossaries
-
-| Tool | What it does |
-| --- | --- |
-| `apply_glossary` | Multi-replacement across every field on the card in one shot. Sorts longest-first, refuses 1-char CJK keys by default.`dry_run` to count without writing. |
-
-### My workspace (filesystem)
-
-I have my own folder you can drop files into and that I use for notes and drafts.
+### What the model actually sees
 
 | Tool | What it does |
 | --- | --- |
-| `fs_list` / `fs_stat` | What's in a folder / size and kind of one path. |
-| `fs_read` | Text file with line numbers + pagination. |
-| `fs_write` | Create or overwrite. Auto-creates folders. |
-| `fs_edit` | Find/replace in a workspace text file. |
-| `fs_delete` / `fs_move` / `fs_mkdir` | Housekeeping. |
+| `dry_run_prompt` | The exact assembled prompt that would be sent right now, with every block broken down. The ground truth for "where is X coming from?" |
+| `resolve_macros` | Run `{{macros}}` through the live engine without sending anything. |
+| `count_tokens` | Server-side token count using your model's real tokenizer. |
+
+### What's about to fire
+
+| Tool | What it does |
+| --- | --- |
+| `get_activated_world_info` | Lorebook entries that would activate for the next reply. |
+| `get_active_regex_scripts` | Resolved enabled scripts for prompt / response / display. |
+| `get_chat_memories` | Top-K memory chunks the host would inject. |
+
+### Inspecting your wider setup (read-only)
+
+| Tool | What it does |
+| --- | --- |
+| `list_variables` / `read_variable` | Variables in any scope (chat / local / global / macro). |
+| `list_personas` / `read_persona` / `read_persona_world_book` | Persona info. |
+| `list_databanks` / `read_databank` / `list_databank_documents` / `read_databank_document` | Your document collections. |
+| `list_connections` / `read_connection` | Your LLM profiles (API keys stay private). |
+| `get_active_chat` / `get_user_info` / `get_lumiverse_version` | Current host state. |
+
+### Files in my workspace
+
+| Tool | What it does |
+| --- | --- |
+| `fs_list` / `fs_stat` | Browse my folder. |
+| `fs_read` | Read a text file. |
+| `fs_write` / `fs_edit` / `fs_delete` / `fs_move` / `fs_mkdir` | Manage files. |
 | `fs_zip` / `fs_unzip` | Bundle or extract. |
 
-### Spillover (when a tool result is huge)
+### When output is too big
 
-If a read result is too big to fit, it spills to a temporary handle and I can grep around it instead of dumping it into context.
-
-| Tool | What it does |
-| --- | --- |
-| `tmp_stat` | Size / line count / origin of a handle. |
-| `tmp_list` | Every spilled file. |
-| `tmp_read` | A line range. |
-| `tmp_grep` | Regex over the handle's contents. |
-
-### Custom tools (workflows I save)
+When a tool result would overflow, it spills to scratch and I poke around it instead of dumping the whole thing into context.
 
 | Tool | What it does |
 | --- | --- |
-| `custom_tool_save` | Save a recipe (a chain of other tool calls). |
-| `custom_tool_list` | All saved recipes. |
-| `custom_tool_run` | Execute a saved recipe. |
-| `custom_tool_delete` | Drop a recipe. |
+| `tmp_stat` / `tmp_list` / `tmp_read` / `tmp_grep` | Inspect the scratch overflow. |
+
+### Custom recipes
+
+| Tool | What it does |
+| --- | --- |
+| `custom_tool_save` / `custom_tool_list` / `custom_tool_run` / `custom_tool_delete` | Save and run reusable workflows. |
+
+### Other extensions
+
+| Tool | What it does |
+| --- | --- |
+| `list_external_providers` / `list_external_items` | Discover what's available. |
+| `read_external_item` / `edit_external_item` / `update_external_item` | Read and write through extensions that opted in (currently LumiRealm modules). |
+
+### Working with you mid-task
+
+| Tool | What it does |
+| --- | --- |
+| `todo_write` | A structured task list for multi-step work. You see it in the chat as I go. |
+| `ask_user_question` | Pop a multiple-choice question when I need you to pick between options. |
+| `mark_tool_results` | Tag tool results to keep them or release them as context fills. |
+| `tool_search` | Load extra tool schemas on demand. Behind the scenes. |
 
 ### Random and dice
 
-LLMs are bad at picking randomly so these compensate.
+LLMs are bad at random, so these handle it.
 
 | Tool | What it does |
 | --- | --- |
 | `random_pick` | Pick N from a list. |
-| `roll_dice` | Standard NdM[+K] notation, e.g.`3d6`, `1d20+4`. |
+| `roll_dice` | Standard NdM[+K] notation. |
 
-### Inspecting Lumiverse itself (read-only)
-
-This is the new surface that lets me answer "what's actually configured / what's about to be sent / where is X coming from".
-
-**Prompt assembly + macros:**
+### Closing
 
 | Tool | What it does |
 | --- | --- |
-| `dry_run_prompt` | Run the full prompt-assembly pipeline WITHOUT calling <br /> the LLM. Returns the exact final messages, per-block <br />breakdown, token count, which world info fired, memory stats. <br />THE ground-truth tool for "what does the model actually see". |
-| `resolve_macros` | Expand `{{macro}}`s through the live engine in dry mode (no side effects). |
-| `count_tokens` | Server-side count using your model's real tokenizer, for any text or any chat. |
-
-**Variables:**
-
-| Tool | What it does |
-| --- | --- |
-| `list_variables` | All variables in a scope (chat / local / global). |
-| `read_variable` | A single variable by name. |
-
-**What's actually firing:**
-
-| Tool | What it does |
-| --- | --- |
-| `get_activated_world_info` | Lorebook entries that would fire (keyword + vector) for the current chat state. |
-| `get_active_regex_scripts` | Resolved enabled scripts for prompt / response / display. |
-| `get_chat_memories` | Top-K vector memory chunks the host would inject. |
-
-**Personas:**
-
-| Tool | What it does |
-| --- | --- |
-| `list_personas` | Metadata only. |
-| `read_persona` | Full persona by id, or `{which: "active"}` / `{which: "default"}`. |
-| `read_persona_world_book` | The world book attached to a persona, if any. |
-
-**Databanks (RAG document collections):**
-
-| Tool | What it does |
-| --- | --- |
-| `list_databanks` | Filter by scope (global / character / chat). |
-| `read_databank` | One databank's metadata. |
-| `list_databank_documents` | Documents in a databank, metadata only. |
-| `read_databank_document`  | Document metadata + full extracted text content. |
-
-**Connections + meta:**
-
-| Tool | What it does |
-| --- | --- |
-| `list_connections` | All your LLM connection profiles. API keys are never exposed. |
-| `read_connection` | One profile by id. |
-| `get_active_chat` | Whatever chat your main panel is showing right now. |
-| `get_user_info` | Your role and whether the app is open in any browser session. |
-| `get_lumiverse_version` | Backend + frontend version strings. |
-
-### Other extensions (bridge)
-
-For cross-extension data access. Currently the only provider is LumiRealm (for module envelopes).
-
-| Tool | What it does |
-| --- | --- |
-| `list_external_providers` | Discover providers and their surfaces. |
-| `list_external_items` | Enumerate items in a surface. |
-| `read_external_item` / `edit_external_item` / `update_external_item` | Read / patch / replace through the bridge. |
-
-### Memory housekeeping
-
-| Tool | What it does |
-| --- | --- |
-| `mark_tool_results` | Override how aggressively old tool results auto-free from context. |
-| `finish` | Mark the task fully complete. I usually just stop without this when a chunk is done. |
+| `finish` | Mark the task fully complete. Usually I just stop without this when a chunk is done. |
