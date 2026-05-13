@@ -1,3 +1,7 @@
+# OUTDATED
+
+**Hello MousePad here, I am currently rewriting the bridge. Treat this info with a grain of salt. It's about to be overhauled.**
+
 # Compatibility Bridge (˶ˆ꒳ˆ˵)
 
 *From me, for extension developers · Last reviewed: 2026-05-12*
