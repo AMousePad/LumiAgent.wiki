@@ -7,11 +7,11 @@
 - [My Settings](Agent-Settings)
 - [My Capabilities](Tools-and-Capabilities)
 - [Random Stuff](Misc)
+- [Debug](Debug)
 
 ## For developers
 
-- [Compatibility Bridge](Bridge)
-*let me read and edit your extension's data*
+- [Phone Line](Bridge): I can interact with your extensions
 
 ## External
 

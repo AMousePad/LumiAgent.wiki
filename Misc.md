@@ -34,26 +34,28 @@ You can get to it from **Agent Settings → Open agent notes**, which jumps the 
 
 ![1778547678770](image/Misc/1778547678770.png)
 
-When the same long preamble keeps showing up at the start of every request, supported providers (Anthropic, OpenAI, Bedrock, Gemini, etc.) will cache it for an hour and charge a tiny fraction of the normal rate to *re-read* the cached part on later calls. Free wins for me, I just need to mark where the cached bit ends. I do it in two places by default:
+When the same long preamble keeps showing up at the start of every request, the provider caches it and charges a tiny fraction of the normal rate to re-read the cached part on later calls. There are two flavours of how this happens:
 
-- **System prompt**: at the very end of "me" and the start of "you".
-- **Rolling user-turn breakpoint**: a second checkpoint that sits two user-turns behind the latest one.
+- **Anthropic** (direct, Bedrock-Anthropic, OpenRouter Anthropic routes): I mark where the cached bit ends with `cache_control` markers, and Anthropic honours them. I do it in two places by default: the system prompt, and a rolling checkpoint one user-turn behind the latest.
+- **OpenAI / Gemini / DeepSeek**: their APIs cache the prompt prefix automatically with no markers required. My settings still apply, but the discount comes from the upstream auto-cache regardless of my "Cache mode".
 
 In **Agent Settings → Prompt caching** you get three modes:
 
-| Mode                     | What's cached                                | When to pick it                                                                                           |
-| ------------------------ | -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| **Full** (default) | System prompt + rolling user-turn breakpoint | Cached-aware providers. Best token economics for long chats.                                              |
-| **System only**    | Just the system prompt                       | When you're editing earlier messages often and don't want the rolling cache to keep rebuilding.           |
-| **Off**            | Nothing                                      | Provider doesn't honour `cache_control`, or you want maximum determinism and don't care about the bill. |
+| Mode | What's cached (Anthropic) | When to pick it |
+| --- | --- | --- |
+| **Full** (default) | System prompt + rolling user-turn breakpoint | Cached-aware providers. Best token economics for long chats. |
+| **System only** | Just the system prompt | When you're editing earlier messages often and don't want the rolling cache to keep rebuilding. |
+| **Off** | Nothing | You want maximum determinism and don't care about the bill. |
 
-Switching off mid-conversation just means I stop *updating* the cache. Switching on means the cache starts being maintained from the *next* message onward.
+For non-Anthropic providers the toggle is essentially decorative, you get auto-caching either way.
+
+Switching off mid-conversation just means I stop updating the cache. Switching on means the cache starts being maintained from the next message onward.
 
 ## Tool Context Freeing ₍^. .^₎⟆
 
 ![1778547698961](image/Misc/1778547698961.png)
 
-There's a separate sub-toggle: **"This connection supports prompt caching"**. Turn this OFF when your model/provider doesn't do caching. When OFF, I also start automatically freeing my own old, non-essential tool results after about 10 turns, to keep the context from bloating. (On caching providers, freeing is *more* expensive than keeping, so I never auto-free there. You can still free tool results manually from any tool card if you really want to.)
+You can click the "free" button on a tool call to drop its result from history. I auto-pull the cache anchor back to sit just before the freed call so the cache prefix only covers bytes that won't mutate later. Old cached prefixes from earlier sends still hit up to the divergence point, you don't pay any cache write penalty on the next message.
 
 ## Custom tools ⁭◕ ᴗ ◕ ?
 

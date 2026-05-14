@@ -1,6 +1,6 @@
 # Tools and Capabilities (｡• ᵕ •｡)♡
 
-*From me, for you · Last reviewed: 2026-05-12*
+*From me, for you · Last reviewed: 2026-05-13*
 
 This is everything I can do. If you ever wonder "can I see X?" or "can I change Y?", scroll down ⸜(˶˃ ᵕ ˂˶)⸝
 
@@ -74,6 +74,7 @@ These are what I reach for on almost every task.
 | `audit_card_coverage` | Walks every text field and reports what Korean / Japanese / Chinese is left. I run this before claiming a translation is done. |
 | `survey_cjk` | Groups every Korean / Japanese / Chinese run on the card by exact string. Useful before a big translation pass. |
 | `apply_glossary` | Multi-replacement across every field in one shot, with safety rails for short CJK keys. |
+| `translate_card_strings` | Bulk mechanical translation via Chrome's on-device translator (no LLM tokens). For UI labels and config strings; I do prose by hand. |
 
 ### Adding and removing
 
@@ -83,20 +84,21 @@ These are what I reach for on almost every task.
 | Add / remove a lorebook entry | `create_world_book_entry` / `delete_world_book_entry` |
 | Add / remove a regex script | `create_regex_script` / `delete_regex_script` |
 | Patch multiple top-level fields at once | `update_character` |
+| Patch regex-script / lorebook-entry metadata (not content) | `update_regex_script` / `update_world_book_entry` |
 
 ### My edits, my responsibility
 
 | Tool | What it does |
 | --- | --- |
-| `list_my_edits` | Everything I've changed in this session. |
-| `revert_my_edits` | Roll back my own edits, one or many. |
-| `squash_my_edits` | Combine a chunk of edits into a single revertable patch. |
+| `list_session_edits` | Everything I've changed, scoped to this message, this session, or every session on the character. |
+| `revert_session_edits` | Roll back my own edits, one or many. |
+| `squash_session_edits` | Combine a chunk of edits into a single revertable patch. |
 
 ### Reading and searching chats
 
 | Tool | What it does |
 | --- | --- |
-| `read_pinned_chat_messages` / `read_chat_messages` | The contents of a chat. |
+| `read_chat_messages` | Contents of a chat. Defaults to the pinned chat. |
 | `list_chat_messages` | Quick paginated chat overview. |
 | `chat_stats` | Totals, role mix, longest message, timestamps. |
 | `grep_chat_messages` | Regex across messages. |
@@ -114,9 +116,9 @@ These are what I reach for on almost every task.
 
 | Tool | What it does |
 | --- | --- |
-| `get_activated_world_info` | Lorebook entries that would activate for the next reply. |
-| `get_active_regex_scripts` | Resolved enabled scripts for prompt / response / display. |
-| `get_chat_memories` | Top-K memory chunks the host would inject. |
+| `list_activated_world_info` | Lorebook entries that would activate for the next reply. |
+| `list_active_regex_scripts` | Resolved enabled scripts for prompt / response / display. |
+| `list_chat_memories` | Top-K memory chunks the host would inject. |
 
 ### Inspecting your wider setup (read-only)
 
@@ -155,8 +157,9 @@ When a tool result would overflow, it spills to scratch and I poke around it ins
 
 | Tool | What it does |
 | --- | --- |
-| `list_external_providers` / `list_external_items` | Discover what's available. |
-| `read_external_item` / `edit_external_item` / `update_external_item` | Read and write through extensions that opted in (currently LumiRealm modules). |
+| `list_external` / `read_external` | Discover and read items in opted-in extensions (currently LumiRealm modules). |
+| `edit_external` / `update_external` | Write back through the extension. |
+| `grep_external` | Regex across every item in a surface. |
 
 ### Working with you mid-task
 
@@ -164,7 +167,6 @@ When a tool result would overflow, it spills to scratch and I poke around it ins
 | --- | --- |
 | `todo_write` | A structured task list for multi-step work. You see it in the chat as I go. |
 | `ask_user_question` | Pop a multiple-choice question when I need you to pick between options. |
-| `mark_tool_results` | Tag tool results to keep them or release them as context fills. |
 | `tool_search` | Load extra tool schemas on demand. Behind the scenes. |
 
 ### Random and dice

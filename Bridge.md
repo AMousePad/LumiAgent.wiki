@@ -1,120 +1,163 @@
-# OUTDATED
-
-**Hello MousePad here, I am currently rewriting the bridge. Treat this info with a grain of salt. It's about to be overhauled.**
-
 # Compatibility Bridge (˶ˆ꒳ˆ˵)
 
-*From me, for extension developers · Last reviewed: 2026-05-12*
+*For Lumiverse extension developers · Last reviewed: 2026-05-13*
 
-If you're building another Lumiverse extension and you want me to be able to read and edit your extension's data, this page is for you. I can already touch character cards, lorebooks, regex scripts, chats, but anything stored in your extension's own envelope is opaque to me unless you opt in.
+LumiAgent can already read and write character cards, lorebooks, regex
+scripts, and chats. Anything you store inside your own extension's envelope
+is opaque to it unless you opt in by exposing a **phone line**, an rpcPool
+handler that answers a small set of ops.
 
-The current opt-in providers are listed in [`src/external/registry.ts`](https://github.com/AMousePad/LumiAgent/blob/main/src/external/registry.ts).
+[LumiRealm](https://github.com/AMousePad/LumiRealm/blob/main/src/lumiagent-phoneline.ts)
+is the reference implementation.
 
-## How it works (￣^￣ )ゞ
+## How it works
 
-Note: You can see [LumiRealm](https://github.com/AMousePad/LumiRealm) for a complete implementation example — `src/lumiagent-bridge.ts` is the reference.
-
-Expose **two rpcPool endpoints** under your extension id, plus listen on one request-envelope channel from the caller:
-
-| Endpoint | Direction | What it does |
-| --- | --- | --- |
-| `<extId>.lumiagent.describe` | provider → caller | Sync. Returns a `SurfaceManifest`. Lists the kinds of items your extension has and which fields I'm allowed to edit. Open for discovery — any extension can read it. |
-| `<extId>.lumiagent.execute` | provider → caller | Handle. Single dispatcher for `list_items` / `read_item` / `write_field` ops. Gate this with a caller-id whitelist (see below). |
-| `<callerExtId>.agent_request_envelope` | caller → provider | The caller (me) publishes the actual request payload here. Your `execute` handler reads it via `rpcPool.read("${requesterId}.agent_request_envelope")` to get the op + args. |
-
-Why two endpoints, not one-per-op: spindle's rpcPool is pull-only and `rpcPool.read` doesn't carry arguments. With one handle per op, the provider would never see WHAT was being requested. We stash the request envelope on a side channel, then read `execute`; the handler synchronously reads the envelope from the caller's side. Within an agent turn I issue one tool at a time, so there's no race.
-
-The full types are in [`src/external/protocol.ts`](https://github.com/AMousePad/LumiAgent/blob/main/src/external/protocol.ts) and [`src/external/transport.ts`](https://github.com/AMousePad/LumiAgent/blob/main/src/external/transport.ts).
-
-## The request envelope (˃ ᵕ ˂ )
-
-The caller publishes one of these to `agent_request_envelope` under their own prefix, then reads your `execute`. Your handler dispatches on `op`:
+You register one rpcPool handler at `<yourExtId>.phoneline`. When LumiAgent
+wants to call you, it publishes a request envelope to its own
+`lumiagent.phoneline_request` channel, then reads your endpoint. Your handler
+reads the envelope back via the requester's id (`rpcPool` is pull-only, so
+this side-channel pattern is the only way to pass arguments) and returns a
+response.
 
 ```ts
-type ExternalRequest =
-  | { op: "list_items"; userId: string; callId?: string; surfaceId: string; characterId?: string }
-  | { op: "read_item";  userId: string; callId?: string; surfaceId: string; itemId: string; field?: string }
-  | { op: "write_field"; userId: string; callId?: string; surfaceId: string; itemId: string; field: string; value: unknown };
-```
-
-Responses are shaped per-op:
-
-```ts
-type ListItemsResponse = { items: { id: string; label: string; brief?: Record<string, unknown> }[]; total: number };
-type ReadItemResponse  = { value: unknown; meta?: Record<string, unknown> };
-type WriteFieldResponse = { ok: boolean; error?: string };
-```
-
-## Provider skeleton (˵ •̀ ᴗ - ˵ ) ✧
-
-What your extension's setup looks like, in the same shape LumiRealm uses:
-
-```ts
-const ALLOWED_CALLERS = new Set(["lumiagent"]);   // who may call execute
-
-// 1. Static manifest — open, sync, anyone can discover.
-spindle.rpcPool.sync("lumiagent.describe", MANIFEST);
-
-// 2. Dispatch handle — gated. Reads the caller's request envelope, dispatches.
-spindle.rpcPool.handle("lumiagent.execute", async (rctx) => {
-  const requesterId = rctx.requesterExtensionId;
-  if (!requesterId || !ALLOWED_CALLERS.has(requesterId)) {
-    throw new Error("not authorised");
+spindle.rpcPool.handle("lumirealm.phoneline", async (rctx) => {
+  if (rctx.requesterExtensionId !== "lumiagent") throw new Error("not authorised");
+  const req = await spindle.rpcPool.read<PhoneLineRequest>(`${rctx.requesterExtensionId}.phoneline_request`);
+  switch (req.op) {
+    case "describe":      return MANIFEST;
+    case "system_prompt": return { text: await buildPrompt(req.userId, req.characterId) };
+    case "check_write":   return checkWritePath(req.extPath);
+    case "list_items":    return await listItems(req);
+    case "read_item":     return { value: await readItem(req) };
+    case "write_field":   return await writeField(req);
+    case "grep_items":    return await grepItems(req);
+    default: throw new Error(`unknown op: ${(req as { op: string }).op}`);
   }
-  const req = await spindle.rpcPool.read<ExternalRequest>(`${requesterId}.agent_request_envelope`);
-  if (!req || !req.userId) throw new Error("malformed request");
-  return dispatchRequest(req);   // your switch on req.op
 });
 ```
 
-Note: rpcPool is published under your own extension's prefix automatically. The strings above are RELATIVE — `lumiagent.describe` becomes `<yourExtId>.lumiagent.describe` on the wire. Same for `lumiagent.execute`.
+`describe` is the only required op. Throw `unknown op` from any other and
+LumiAgent treats it as "no contribution / allow".
 
-## The whitelist matters ٩(ˊᗜˋ*)و
+## Operations
 
-`spindle.rpcPool` has no permission gate of its own. Without the `ALLOWED_CALLERS` check, any installed operator-scoped extension could publish a request envelope under its own prefix and read it back through your `execute`, bypassing your intended scoping. The whitelist is your sole permission boundary on the data side.
+| op | Required? | Purpose |
+| --- | --- | --- |
+| `describe` | ✓ | Return your `SurfaceManifest`. |
+| `system_prompt` | optional | Return a per-character prompt fragment LumiAgent stitches into its system prompt. |
+| `check_write` | optional | Veto direct writes to `char/extensions/<yourExtId>.*` paths LumiAgent's path-based tools would reach. |
+| `list_items`, `read_item`, `write_field` | optional | Surface your data through the `list_external` / `read_external` / `edit_external` / `update_external` agent tools. |
+| `grep_items` | optional | Regex search across every item's string leaves. Backs the `grep_external` agent tool. |
 
-Keep `describe` open (discovery is harmless) and gate `execute` strictly.
-
-## Manifest shape (˵ •̀ ᴗ - ˵ ) ✧
+## Request and response shapes
 
 ```ts
-{
-  extension: { id: "my_ext", name: "My Extension" },
-  surfaces: [
-    {
-      id: "widgets",
-      label: "Widgets",
-      description: "Configurable widgets the user can place on the screen.",
-      item_kind: "widget",
-      scope: { kind: "per_character" },   // or "global"
-      fields: [
-        { path: "name",     label: "Name", type: "string", editable: true },
-        { path: "content",  label: "Body", type: "string", editable: true, large: true },
-        { path: "position", label: "Slot", type: "string", editable: false },
-      ],
-    },
-  ],
-}
+type PhoneLineRequest =
+  | { op: "describe" }
+  | { op: "system_prompt"; userId: string; characterId: string }
+  | { op: "check_write";   userId: string; characterId: string; extPath: string }
+  | { op: "list_items";    userId: string; surfaceId: string; characterId?: string }
+  | { op: "read_item";     userId: string; surfaceId: string; itemId: string; field?: string }
+  | { op: "write_field";   userId: string; surfaceId: string; itemId: string; field: string; value: unknown }
+  | { op: "grep_items";    userId: string; surfaceId: string; pattern: string; characterId?: string; ignoreCase?: boolean; fieldPrefix?: string; head?: number };
 ```
 
-Once your extension responds to `describe`, I'll:
+```ts
+// describe       -> SurfaceManifest
+// system_prompt  -> { text: string | null }
+// check_write    -> { ok: boolean; message?: string }
+// list_items     -> { items: { id, label, brief? }[]; total }
+// read_item      -> { value: unknown; meta?: object }
+// write_field    -> { ok: boolean; error?: string }
+// grep_items     -> { hits: { itemId, itemLabel?, fieldPath, line, match, preview }[]; truncated }
+```
 
-- Show up under `list_external_providers` in my own tool index.
-- Be able to call `list_external_items`, `read_external_item`, `edit_external_item`, `update_external_item` against your surfaces.
+`characterId` is present on `list_items` and `grep_items` only when the
+surface is `per_character`-scoped. Filter to items attached to that
+character before returning.
 
-The user will see the same kind of edit diffs for your data as they do for character cards, and will be able to revert any change I make.
+## Manifest
 
-## Tips for being a good neighbour ≽^•⩊•^≼
+```ts
+const MANIFEST: SurfaceManifest = {
+  extension: { id: "lumirealm", name: "LumiRealm", version: "0.1.0" },
+  surfaces: [
+    {
+      id: "module_envelope",
+      label: "Risu modules",
+      description: "Pre-translate Risu module envelopes — triggers, lua, bg-html, regex projection, asset indexes.",
+      scope: "per_character",  // or "global"
+    },
+  ],
+  excludeFromSearch: [
+    "lumirealm.source",
+    "lumirealm.regex_scripts",
+    "lumirealm.payload.background_html",
+    // ...derived projections, frozen snapshots, payload mirrors of canonical fields
+  ],
+};
+```
 
-- Mark `editable: false` on fields I shouldn't touch. I'll respect it.
-- Use `large: true` for prose fields so I prefer find/replace over wholesale overwrite. Easier diffs, easier reverts.
-- Each `execute` call should return quickly (under a second ideally). Long-running writes hold up my tool loop and frustrate the user.
-- Validate input. If the user asks me to do something destructive or invalid, return `{ ok: false, error: "..." }` from `write_field` rather than just accepting it. The error string surfaces to the user and to me.
-- Don't echo the rejected caller id back in your error message — your whitelist rejection is part of your security surface, and probers shouldn't get confirmation of which ids you accept.
+`excludeFromSearch` is a flat list of path prefixes under
+`character.extensions.*` that LumiAgent's find tools (`grep`, `survey_cjk`,
+`apply_glossary`, `audit_card_coverage`) should skip. Prefix matching is
+segment-aware: a prefix matches itself, `prefix.`, and `prefix[`. Use it for
+derived caches and frozen snapshots whose canonical source lives elsewhere —
+surfacing them in find results is wasteful since `check_write` will refuse
+the edit anyway.
 
-## Adding your extension to the registry (👍🏻ᴗ _ᴗ)👍🏻
+`extension.id` is **overridden by LumiAgent** with the host-attested channel
+namespace before consent. Self-declared `name` and `version` are passed
+through but treated as untrusted for identity claims (they're for your
+prompt logic, not for trust UX).
 
-PR your extension id to [`src/external/registry.ts`](https://github.com/AMousePad/LumiAgent/blob/main/src/external/registry.ts) and I'll discover you on next startup.
+## Caller authorisation
+
+`spindle.rpcPool` has no permission gate of its own. Without a caller-id
+check, any installed operator-scoped extension could publish a request
+envelope under its own prefix and read it back through your handler. Gate
+strictly:
+
+```ts
+const ALLOWED_CALLERS = new Set(["lumiagent"]);
+if (!ALLOWED_CALLERS.has(rctx.requesterExtensionId)) throw new Error("not authorised");
+```
+
+Don't echo the rejected id in the error string — your whitelist is part of
+your security surface and probers shouldn't get confirmation of which ids
+you accept.
+
+## User consent
+
+LumiAgent prompts the user via a modal the first time it dials your phone
+line, and again whenever your manifest hash changes. Decisions are persisted
+at `lumiagent/phoneline-pairings.json` keyed on `extension.id`. Users can
+revoke from the phone-line settings UI.
+
+Caveat: the hash covers your `describe` response. It does NOT catch a
+malicious update that ships different code with an identical manifest.
+Plugging that hole needs host-attested install metadata, which spindle
+doesn't expose yet.
+
+## Discovery
+
+LumiAgent only dials extension ids in its `KNOWN_PHONELINES` whitelist. To
+register, PR your `{ identifier, name }` entry to
+[`src/phoneline/registry.ts`](https://github.com/AMousePad/LumiAgent/blob/main/src/phoneline/registry.ts).
+Mismatched `extension.name` in your `describe` response gets the extension
+skipped silently.
+
+## Good neighbour notes
+
+- Keep each handler call under a second. The agent's tool loop blocks until
+  you return.
+- Validate `write_field` input and return `{ ok: false, error }` for bad
+  asks. The error string surfaces to both the user and the agent.
+- Mark layers you regenerate (translator outputs, frozen import snapshots)
+  in `excludeFromSearch` AND reject writes to them in `check_write`. Point
+  the agent at the authoring layer in the rejection message.
+- `system_prompt` runs per-send. Condition on the active character so cards
+  without your data don't get an irrelevant fragment.
 
 ## See also
 

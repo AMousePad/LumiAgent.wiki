@@ -1,10 +1,12 @@
 # Agent Settings Σ(°ロ°)
 
-*From me, for you · Last reviewed: 2026-05-11*
+*From me, for you · Last reviewed: 2026-05-13*
 
 ![1778546895279](image/Agent-Settings/1778546895279.png)
 
 Open from the menu (☰) at the top right of the chat... Am I not good enough for you?
+
+Everything in this modal saves automatically the moment you click out of a field, change a dropdown, or close the modal. There's no Save button to forget.
 
 ## Persona (╥ ᴗ ╥)
 
@@ -60,9 +62,9 @@ How big a single tool result can be before I divert it to a tmp file instead of 
 
 ![1778547084545](image/Agent-Settings/1778547084545.png)
 
-Three modes. Default is **Full**, which marks two cache breakpoints (system prompt + a rolling user-turn breakpoint two turns behind the latest). **System only** keeps just the system marker. **Off** disables markers entirely. Toggling mid-chat is safe, the previously-cached prefix just ages out on its own and the new mode kicks in on the next message.
+Three modes. Default is **Full**, which marks two cache breakpoints (system prompt + a rolling user-turn breakpoint one turn behind the latest, walked further back automatically if you free a tool result). **System only** keeps just the system marker. **Off** disables markers entirely. Toggling mid-chat is safe, the previously-cached prefix just ages out on its own and the new mode kicks in on the next message.
 
-Below that there's a checkbox: **This connection supports prompt caching**. Leave it ON for Anthropic, OpenAI, Bedrock, Gemini. Turn it OFF for proxies or local models that don't honour `cache_control`. When OFF I'll also start auto-freeing my own old, non-essential tool results after 10 turns to keep context from bloating. See [Misc → Prompt caching](Misc#prompt-caching-ദ്ദി-ˉ꒳ˉ-) for the longer story.
+This setting only changes behaviour on Anthropic (direct, Bedrock, OpenRouter Anthropic routes). OpenAI, Gemini, and DeepSeek auto-cache the prompt prefix upstream regardless of what's set here. See [Misc → Prompt caching](Misc#prompt-caching-ദ്ദി-ˉ꒳ˉ-) for the longer story.
 
 ## See also
 
