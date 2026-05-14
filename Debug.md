@@ -10,4 +10,4 @@ Click the download button and send it to `amousepad` on Discord.
 
 ## See also
 
-[Workshop](Workshop) · [Agent Settings](Agent-Settings) · [Misc](Misc) · [Bridge](Bridge)
+[Workshop](Workshop) · [Agent Settings](Agent-Settings) · [Misc](Misc) · [Phone Line](Phone-Line)
