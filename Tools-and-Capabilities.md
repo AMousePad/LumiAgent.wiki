@@ -79,13 +79,15 @@ These are what I reach for on almost every task.
 
 ### Adding and removing
 
+One `create` and one `delete` handle everything structural, addressed by
+the same path style as `read` / `edit`:
+
 | Tool | What it does |
 | --- | --- |
-| Add / remove a greeting | `create_alternate_greeting` / `delete_alternate_greeting` |
-| Add / remove a lorebook entry | `create_world_book_entry` / `delete_world_book_entry` |
-| Add / remove a regex script | `create_regex_script` / `delete_regex_script` |
-| Patch multiple top-level fields at once | `update_character` |
-| Patch regex-script / lorebook-entry metadata (not content) | `update_regex_script` / `update_world_book_entry` |
+| `create` | Make a new lorebook, lorebook entry, regex script, persona, prompt preset, preset block, or greeting. |
+| `delete` | Remove any of the above. I keep a full snapshot first, so it can be put back. |
+| `update_character` | Patch several top-level character fields at once. |
+| `update_regex_script` / `update_world_book_entry` | Patch regex-script / lorebook-entry metadata (not the content text). |
 
 ### My edits, my responsibility
 
