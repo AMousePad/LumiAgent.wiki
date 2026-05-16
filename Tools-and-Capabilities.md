@@ -33,7 +33,8 @@ A lot~ ( ꈍ◡ꈍ)  Here's the picture so you know what to ask me about. **(R)*
 
 **On your wider Lumiverse setup:**
 
-- **(R)** All your personas, the active one, the default, every other one you have, plus a persona's attached world book.
+- **(W)** Your personas: I can read every one, edit a persona's name / title / description and its attached world-book entries, and make a brand-new persona for you.
+- **(W)** Your prompt presets: the text of any prompt block inside them.
 - **(R)** All your databanks: global, per-character, per-chat, and every document inside them.
 - **(R)** All your connection profiles: the provider, the model, default settings. (Your API keys stay encrypted, I never see those~)
 - **(R)** Lumiverse version, your current theme, your active chat, your account role.
