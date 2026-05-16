@@ -1,32 +1,33 @@
 # Can I have your number? (˶ˆ꒳ˆ˵)
 
-*For Lumiverse extension developers · Last reviewed: 2026-05-13*
+*For Lumiverse extension developers · Last reviewed: 2026-05-15*
 
-LumiAgent can already read and write character cards, lorebooks, regex
-scripts, and chats. Anything you store inside your own extension's envelope
-is opaque to it unless you opt in by exposing a **phone line**, an rpcPool
-handler that answers a small set of ops.
+LumiAgent reads and writes character cards, lorebooks, regex scripts, and
+chats out of the box. Anything inside your own extension's envelope is opaque
+to it unless you opt in by exposing a **phone line**: one rpcPool handler
+that answers a small set of ops.
 
 [LumiRealm](https://github.com/AMousePad/LumiRealm/blob/main/src/lumiagent-phoneline.ts)
 is the reference implementation.
 
 ## How it works
 
-You register one rpcPool handler at `<yourExtId>.phoneline`. When LumiAgent
-wants to call you, it publishes a request envelope to its own
-`lumiagent.phoneline_request` channel, then reads your endpoint. Your handler
-reads the envelope back via the requester's id (`rpcPool` is pull-only, so
-this side-channel pattern is the only way to pass arguments) and returns a
-response.
+Register one rpcPool handler at `<yourExtId>.phoneline`. When LumiAgent dials
+you, it publishes a request envelope to its own `lumiagent.phoneline_request`
+channel, then reads your endpoint. Your handler reads the envelope back via
+the requester's id and returns a response.
 
 ```ts
+const ALLOWED_CALLERS = new Set(["lumiagent"]);
+
 spindle.rpcPool.handle("lumirealm.phoneline", async (rctx) => {
-  if (rctx.requesterExtensionId !== "lumiagent") throw new Error("not authorised");
+  if (!ALLOWED_CALLERS.has(rctx.requesterExtensionId)) throw new Error("not authorised");
   const req = await spindle.rpcPool.read<PhoneLineRequest>(`${rctx.requesterExtensionId}.phoneline_request`);
   switch (req.op) {
     case "describe":      return MANIFEST;
     case "system_prompt": return { text: await buildPrompt(req.userId, req.characterId) };
     case "check_write":   return checkWritePath(req.extPath);
+    case "check_read":    return checkReadPath(req.extPath);
     case "list_items":    return await listItems(req);
     case "read_item":     return { value: await readItem(req) };
     case "write_field":   return await writeField(req);
@@ -39,15 +40,53 @@ spindle.rpcPool.handle("lumirealm.phoneline", async (rctx) => {
 `describe` is the only required op. Throw `unknown op` from any other and
 LumiAgent treats it as "no contribution / allow".
 
+## Permission parity (read this first)
+
+The protocol uses two endpoints: yours (`<yourExtId>.phoneline`, dialed by
+LumiAgent) and LumiAgent's (`lumiagent.phoneline_request`, read by your
+handler). The host runs an **inheritance check on each read**: the requester
+must declare every permission the owner declares.
+
+That means the protocol works only when both extensions declare the same
+superset of permissions. To bridge with LumiAgent, declare all 22 permissions
+from `lumiverse-spindle-types`'s `ALL_PERMISSIONS` in your `spindle.json`:
+
+```json
+"permissions": [
+  "generation", "interceptor", "tools", "cors_proxy", "context_handler",
+  "ephemeral_storage", "chat_mutation", "event_tracking", "ui_panels",
+  "app_manipulation", "oauth", "characters", "chats", "world_books",
+  "regex_scripts", "databanks", "personas", "push_notification",
+  "image_gen", "images", "generation_parameters", "macro_interceptor"
+]
+```
+
+This is the host's confused-deputy defence: a lower-privilege caller can't
+proxy through a higher-privilege owner without the user having explicitly
+granted that wider scope. Don't try to narrow your declared set; the bridge
+will simply fail until parity is restored.
+
+Split your `REQUIRED_PERMISSIONS` (perms your code uses directly, gated by
+the missing-permissions modal) from `BRIDGE_ONLY_PERMISSIONS` (declared
+purely for parity, no modal). LumiAgent does this in
+[`src/state/permissions.ts`](https://github.com/AMousePad/LumiAgent/blob/main/src/state/permissions.ts).
+
 ## Operations
 
 | op | Required? | Purpose |
 | --- | --- | --- |
 | `describe` | ✓ | Return your `SurfaceManifest`. |
-| `system_prompt` | optional | Return a per-character prompt fragment LumiAgent stitches into its system prompt. |
-| `check_write` | optional | Veto direct writes to `char/extensions/<yourExtId>.*` paths LumiAgent's path-based tools would reach. |
+| `system_prompt` | optional | Per-character prompt fragment stitched into LumiAgent's system prompt. |
+| `check_write` | optional | Veto direct writes to `char/extensions/<yourExtId>.*` paths. |
+| `check_read` | optional | Veto direct reads of `char/extensions/<yourExtId>.*` paths (for opaque frozen layers). |
 | `list_items`, `read_item`, `write_field` | optional | Surface your data through the `list_external` / `read_external` / `edit_external` / `update_external` agent tools. |
 | `grep_items` | optional | Regex search across every item's string leaves. Backs the `grep_external` agent tool. |
+
+LumiRealm exposes additional WS-op mutation ops (`asset_mutate`,
+`attach_module`, `detach_module`, `set_toggle`, `set_chat_variable`,
+`set_default_variables_text`) that wrap its own frontend message handlers.
+Those aren't part of the core protocol; LumiAgent tools that need them
+target LumiRealm specifically.
 
 ## Request and response shapes
 
@@ -56,6 +95,7 @@ type PhoneLineRequest =
   | { op: "describe" }
   | { op: "system_prompt"; userId: string; characterId: string }
   | { op: "check_write";   userId: string; characterId: string; extPath: string }
+  | { op: "check_read";    userId: string; characterId: string; extPath: string }
   | { op: "list_items";    userId: string; surfaceId: string; characterId?: string }
   | { op: "read_item";     userId: string; surfaceId: string; itemId: string; field?: string }
   | { op: "write_field";   userId: string; surfaceId: string; itemId: string; field: string; value: unknown }
@@ -66,13 +106,14 @@ type PhoneLineRequest =
 // describe       -> SurfaceManifest
 // system_prompt  -> { text: string | null }
 // check_write    -> { ok: boolean; message?: string }
+// check_read     -> { ok: boolean; message?: string }
 // list_items     -> { items: { id, label, brief? }[]; total }
 // read_item      -> { value: unknown; meta?: object }
 // write_field    -> { ok: boolean; error?: string }
 // grep_items     -> { hits: { itemId, itemLabel?, fieldPath, line, match, preview }[]; truncated }
 ```
 
-`characterId` is present on `list_items` and `grep_items` only when the
+`characterId` on `list_items` / `grep_items` is present only when the
 surface is `per_character`-scoped. Filter to items attached to that
 character before returning.
 
@@ -85,7 +126,7 @@ const MANIFEST: SurfaceManifest = {
     {
       id: "module_envelope",
       label: "Risu modules",
-      description: "Pre-translate Risu module envelopes — triggers, lua, bg-html, regex projection, asset indexes.",
+      description: "Pre-translate Risu module envelopes: triggers, lua, bg-html, regex projection, asset indexes.",
       scope: "per_character",  // or "global"
     },
   ],
@@ -100,52 +141,88 @@ const MANIFEST: SurfaceManifest = {
 
 `excludeFromSearch` is a flat list of path prefixes under
 `character.extensions.*` that LumiAgent's find tools (`grep`, `survey_cjk`,
-`apply_glossary`, `audit_card_coverage`) should skip. Prefix matching is
+`apply_glossary`, `audit_card_coverage`) skip. Prefix matching is
 segment-aware: a prefix matches itself, `prefix.`, and `prefix[`. Use it for
-derived caches and frozen snapshots whose canonical source lives elsewhere —
-surfacing them in find results is wasteful since `check_write` will refuse
-the edit anyway.
+derived caches and frozen snapshots whose canonical source lives elsewhere.
+Surfacing them in find results is wasteful since `check_write` will refuse
+the edit anyway, and the agent gets confused choosing between mirrored
+paths.
 
 `extension.id` is **overridden by LumiAgent** with the host-attested channel
-namespace before consent. Self-declared `name` and `version` are passed
-through but treated as untrusted for identity claims (they're for your
-prompt logic, not for trust UX).
+namespace before use. Self-declared `name` and `version` are passed through
+but treated as untrusted for identity claims (they're for your prompt logic,
+not for trust UX).
 
 ## Caller authorisation
 
 `spindle.rpcPool` has no permission gate of its own. Without a caller-id
-check, any installed operator-scoped extension could publish a request
-envelope under its own prefix and read it back through your handler. Gate
-strictly:
+check, any installed extension that satisfies the inheritance check could
+publish a request envelope under its own prefix and read it back through
+your handler. Gate strictly:
 
 ```ts
 const ALLOWED_CALLERS = new Set(["lumiagent"]);
 if (!ALLOWED_CALLERS.has(rctx.requesterExtensionId)) throw new Error("not authorised");
 ```
 
-Don't echo the rejected id in the error string — your whitelist is part of
-your security surface and probers shouldn't get confirmation of which ids
-you accept.
+Don't echo the rejected id in the error string. Your whitelist is part of
+your security surface; probers shouldn't get confirmation of which ids you
+accept.
 
-## User consent
-
-LumiAgent prompts the user via a modal the first time it dials your phone
-line, and again whenever your manifest hash changes. Decisions are persisted
-at `lumiagent/phoneline-pairings.json` keyed on `extension.id`. Users can
-revoke from the phone-line settings UI.
-
-Caveat: the hash covers your `describe` response. It does NOT catch a
-malicious update that ships different code with an identical manifest.
-Plugging that hole needs host-attested install metadata, which spindle
-doesn't expose yet.
-
-## Discovery
+## Discovery and pairing
 
 LumiAgent only dials extension ids in its `KNOWN_PHONELINES` whitelist. To
 register, PR your `{ identifier, name }` entry to
 [`src/phoneline/registry.ts`](https://github.com/AMousePad/LumiAgent/blob/main/src/phoneline/registry.ts).
 Mismatched `extension.name` in your `describe` response gets the extension
 skipped silently.
+
+Pairing is **auto-approved** on first dial. The user already consented at
+install time by granting both extensions the same permission set, and the
+host enforces parity before any dial reaches LumiAgent; a second
+LumiAgent-side consent prompt would be theatre. The decision is still
+recorded at `lumiagent/phoneline-pairings.json` for diagnostics and the
+phone-line settings UI.
+
+## Failure modes and the bridge banner
+
+LumiAgent's bridge-status banner is driven by the actual dial outcome. On
+every fresh `discoverProviders` (on startup, on perm change, on cache
+invalidation), LumiAgent dials your `describe` endpoint and parses the host's
+inheritance-check error if present:
+
+```text
+Shared RPC endpoint "lumirealm.phoneline" requires requester "lumiagent"
+to inherit owner "lumirealm" permissions: push_notification
+```
+
+The parser extracts the missing side (`lumiagent`) and the missing perms.
+The banner says "LumiAgent is missing push_notification, required for
+LumiRealm communication."
+
+When your handler reads `lumiagent.phoneline_request` and the inheritance
+check fails on that read, wrap the error so the substring is preserved:
+
+```ts
+let req: PhoneLineRequest;
+try {
+  req = await spindle.rpcPool.read<PhoneLineRequest>(`${rctx.requesterExtensionId}.phoneline_request`);
+} catch (err) {
+  throw new Error(`could not read pending request from ${rctx.requesterExtensionId}: ${(err as Error).message}`);
+}
+```
+
+LumiAgent's parser matches the inner `requires requester "<R>" to inherit
+owner "<O>" permissions: ...` regardless of wrapping. In this case the
+parsed missing side is your extension id, and the banner accurately says
+"LumiRealm is missing X, required for LumiAgent communication."
+
+If you publish your own banner (recommended for symmetry), drive it from a
+dial-based test too. The simplest setup: read a marker LumiAgent publishes,
+catch the inheritance error on failure, parse, and render. Don't rely on
+your own declared-vs-granted heuristic: when both sides revoke the same
+perm, the host check trivially passes (empty owner set), so the bridge is
+actually online and a proactive banner would false-positive.
 
 ## Good neighbour notes
 
@@ -156,8 +233,13 @@ skipped silently.
 - Mark layers you regenerate (translator outputs, frozen import snapshots)
   in `excludeFromSearch` AND reject writes to them in `check_write`. Point
   the agent at the authoring layer in the rejection message.
+- For layers that are pure projections with no diagnostic use, also reject
+  reads via `check_read`. The agent gets a clear redirect instead of being
+  free to read stale bytes.
 - `system_prompt` runs per-send. Condition on the active character so cards
   without your data don't get an irrelevant fragment.
+- Manifest changes are picked up automatically on next dial; no re-pairing
+  flow is needed (auto-approve handles it).
 
 ## See also
 
