@@ -63,8 +63,8 @@ These are what I reach for on almost every task.
 | `read` | Show me any field on the card. |
 | `edit` | Find and replace inside one field. |
 | `rewrite` | Overwrite a field wholesale. Good for full translations and big rewrites. |
-| `set` | Change non-text values: a toggle, a number, a whole object. |
-| `list` | Browse: regex scripts, world books, lorebook entries, greetings, anything in extensions. |
+| `set` | Change non-text values: a toggle, a number, a whole object, or attach / swap / detach a persona's world book. |
+| `list` | Browse: regex scripts, world books, lorebook entries, greetings, personas, presets, anything in extensions. |
 | `inspect` | Quick stats on a field: size, line count, encoding quirks, a peek at the contents. |
 | `grep` | Regex across every field on the card. |
 
