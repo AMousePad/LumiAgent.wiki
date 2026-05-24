@@ -1,6 +1,6 @@
 # Quickstart ₍₍⚞(˶˃ ᵕ ˂˶)⚟⁾⁾
 
-*From me, for you · Last reviewed: 2026-05-11*
+*From me, for you · Last reviewed: 2026-05-24*
 
 🌟 Hello hello, welcome to my workshop~ 🌟
 
@@ -15,7 +15,7 @@ Scary? Don't worry! You can have the full history of changes that you can [selec
 
 ![1778545599876](image/Home/1778545599876.png)
 
-Lumiverse needs to be version **0.9.7 or later (staging branch)** before I can come over.
+Lumiverse needs to be version **1.0.0 or later** before I can come over.
 
 1. Open Lumiverse.
 2. Sidebar → scroll down → **Extensions** tab.
