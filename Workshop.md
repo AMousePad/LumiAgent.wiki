@@ -25,6 +25,8 @@ In the chat itself, every reply that touched the card has its own little **Edits
 
 New character creation, image generation, databank writes, and theme changes aren't in this edit history. Live theme overrides can be cleared; installed theme packs are switched in Lumiverse's settings. Databank deletes can't be undone here.
 
+MCP profile creation and changes made through an MCP server aren't in this history either. Manage profiles in **Lumiverse → Settings → MCP Servers**, and review remote changes in the service that made them. See [MCP Servers](MCP-Servers).
+
 ## Files (｡·  v  ·｡) ?
 
 ![1778901289393](image/Workshop/1778901289393.png)

@@ -55,10 +55,15 @@ LumiAgent publishes its request channel with a narrow policy:
 spindle.rpcPool.sync("phoneline_request", request, { requires: ["characters"] });
 ```
 
-Both extensions need `characters` granted to exchange that envelope. Your
-handler endpoint still has its own check: without a policy, LumiAgent needs
-your granted permissions. The return read no longer requires your extension
-to mirror all of LumiAgent's permissions.
+LumiAgent also exposes `lumiagent.phoneline_probe` with
+`{ requires: ["characters"] }`. Both extensions need `characters` granted
+to read the request envelope or probe. Your handler endpoint still has its
+own check: without a policy, LumiAgent needs your granted permissions.
+
+Keep both the request channel and the probe narrowly scoped. Giving only
+the request channel an explicit policy leaves the probe inheriting every
+LumiAgent grant. Neither endpoint requires your extension to mirror
+LumiAgent's `mcp_servers` or `mcp_servers.create` permissions.
 
 An explicit `requires` policy must include the permissions your handler
 uses, since the host also restricts the handler to that set. Keep the
@@ -182,7 +187,7 @@ phone-line settings UI.
 LumiAgent's bridge-status banner is driven by the actual dial outcome. On
 every fresh `discoverProviders` (on startup, on perm change, on cache
 invalidation), LumiAgent dials your `describe` endpoint and parses the host's
-inheritance-check error if present:
+permission error if present:
 
 ```text
 Shared RPC endpoint "lumirealm.phoneline" requires requester "lumiagent"
@@ -205,17 +210,36 @@ try {
 }
 ```
 
-LumiAgent's banner parser currently matches the inner `requires requester
-"<R>" to inherit owner "<O>" permissions: ...` regardless of wrapping.
-Explicit-policy errors use `requires requester` or `requires owner` without
-the inheritance clause. Enable **Debug logging** to inspect those failures.
+Both LumiAgent and LumiRealm recognize all three host error forms, including
+when another error wraps them:
 
-If you publish your own banner (recommended for symmetry), drive it from a
-dial-based test too. The simplest setup: read a marker LumiAgent publishes,
-catch the inheritance error on failure, parse, and render. Don't rely on
-your own declared-vs-granted heuristic: when both sides revoke the same
-perm, the host check trivially passes (empty owner set), so the bridge is
-actually online and a proactive banner would false-positive.
+```text
+requires requester "<R>" to inherit owner "<O>" permissions: ...
+requires requester "<R>" permissions: ...
+requires owner "<O>" permissions: ...
+```
+
+The named requester or owner is the extension missing the permission. An
+explicit policy checks both sides, so revoking `characters` from both
+extensions still fails.
+
+If you publish your own banner, drive it from an actual RPC result. Read
+`lumiagent.phoneline_probe` to check access to LumiAgent's probe, and inspect
+request-envelope failures in your inbound handler too. A successful probe
+doesn't prove that LumiAgent can call your own handler.
+
+LumiRealm uses the same permission parser for its permission-change probe
+and inbound request handler. It only reports failures naming LumiRealm and
+permissions declared by LumiRealm. Its frontend filters incoming permission
+lists against that same manifest before showing a banner. This prevents
+Agent-only grants, including MCP, from producing an impossible request to
+grant them to LumiRealm.
+
+Clear stale warnings when a later result no longer reports an actionable
+permission failure. Filtering a warning doesn't turn a failed RPC into a
+successful call: the error still propagates. Missing declared permissions
+such as `characters` remain visible. Enable **Debug logging** to inspect
+other failures.
 
 ## Good neighbour notes
 

@@ -6,6 +6,7 @@
 - [My Workshop](Workshop)
 - [My Settings](Agent-Settings)
 - [My Capabilities](Tools-and-Capabilities)
+- [MCP Servers](MCP-Servers)
 - [Random Stuff](Misc)
 - [Debug](Debug)
 

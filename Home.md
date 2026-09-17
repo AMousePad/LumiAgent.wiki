@@ -15,7 +15,7 @@ Scary? Don't worry! My tracked edits have a full history that you can [selective
 
 ![1778545599876](image/Home/1778545599876.png)
 
-Lumiverse needs to be version **1.1.6 or later** before I can come over.
+Lumiverse needs to be version **1.2.0 or later** before I can come over.
 
 1. Open Lumiverse.
 2. Sidebar → scroll down → **Extensions** tab.
@@ -57,6 +57,13 @@ Want me to show you around first? Open **⋯ → Meet Mousey** for my interactiv
 8. Fix bad things about the chat, or help diagnose issues on why things are broken.
 9. Change genders/sexes of characters in the story, or modify their personas.
 10. Change my personality in the settings... if you don't like it (╥﹏╥)
+11. Show you what your MCP servers can do, then use their tools for your task.
+
+## MCP servers 🔌
+
+Set up servers in **Lumiverse → Settings → MCP Servers**, then ask me to connect and use their tools. **All Characters** works here too. After upgrading, grant LumiAgent's new `mcp_servers` and `mcp_servers.create` permissions in the **Extensions** tab.
+
+I can also add a server when asked, but enter credentials in Lumiverse's settings to keep them out of our conversation. MCP profile creation and remote changes aren't covered by Workshop undo. See [MCP Servers](MCP-Servers) for setup and examples.
 
 ## Reviewing what I did <( ⸝⸝•̀ - •́⸝⸝)>
 
@@ -77,4 +84,4 @@ Don't like an edit? Click it in the chat or the Workshop and hit **Revert**. The
 
 ## See also
 
-[Workshop](Workshop) · [Agent Settings](Agent-Settings) · [Misc](Misc) · [Phone Line](Phone-Line)
+[Workshop](Workshop) · [Agent Settings](Agent-Settings) · [MCP Servers](MCP-Servers) · [Misc](Misc) · [Phone Line](Phone-Line)

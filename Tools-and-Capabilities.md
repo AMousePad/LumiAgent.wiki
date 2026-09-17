@@ -44,6 +44,7 @@ A lot~ ( ꈍ◡ꈍ)  Here's the picture so you know what to ask me about. **(R)*
 - **(W)** My own `{{lumiagent::...}}` macros, holding text for your prompts.
 - **(W)** Images through your configured image provider, and UI navigation and push notifications when you need them.
 - **(R)** Web search, if you've configured it in Lumiverse, and fetching pages into my workspace.
+- **(W)** Your MCP servers: connect, discover their tools, and use them. Set them up in Lumiverse Settings > MCP Servers, or ask me to add a server. What I can do depends on the server, and remote changes aren't covered by my undo.
 - **(R)** All your connection profiles: the provider, the model, default settings. (Your API keys stay encrypted, I never see those~)
 - **(R)** Global add-on blocks, Lumiverse version, your current theme, your active chat, your account role.
 
@@ -55,7 +56,7 @@ A lot~ ( ꈍ◡ꈍ)  Here's the picture so you know what to ask me about. **(R)*
 - **(W)** My long-term notes about you, so I remember what you like across conversations.
 - **(R)** The bundled Lumiverse documentation, and images you give me when my connection supports vision.
 
-**(W)** means I can change it, not that every change has a Workshop revert. New cards, generated images, databank writes, and theme changes aren't in that ledger. See [Workshop](Workshop).
+**(W)** means I can change it, not that every change has a Workshop revert. New cards, generated images, databank writes, theme changes, MCP profiles, and remote MCP changes aren't in that ledger. See [Workshop](Workshop).
 
 If I say "I don't know" the first time, push back and ask me to dig further~ Usually it means I haven't checked the right place yet, not that the answer isn't there ⸜(｡˃ ᵕ ˂ )⸝
 
@@ -176,6 +177,21 @@ the same path style as `read` / `edit`:
 | --- | --- |
 | `web_search` | Search through Lumiverse's configured search provider, optionally saving results. |
 | `web_fetch` | Fetch a page and optionally save it to my workspace. |
+
+### MCP servers
+
+I use the servers you configure in **Lumiverse → Settings → MCP Servers**. No focused character is needed. See [MCP Servers](MCP-Servers) for setup, permissions, and examples.
+
+| Tool | What it does |
+| --- | --- |
+| `list_mcp_servers` | Find your configured server profiles. |
+| `get_mcp_server` | Inspect a profile and its connection status, with stored credentials hidden. |
+| `create_mcp_server` | Add a Streamable HTTP, SSE, or stdio profile. Does not connect immediately. |
+| `connect_mcp_server` | Connect an enabled server before using its tools. |
+| `list_mcp_tools` | Browse or search a connected server's tools and their input schemas. |
+| `call_mcp_tool` | Call an advertised tool with the arguments it expects. May change remote state. |
+
+Creating profiles, connecting, and calling tools follow your change approval setting. MCP profile creation and remote changes have no Workshop revert.
 
 ### Files in my workspace
 

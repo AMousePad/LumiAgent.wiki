@@ -86,6 +86,10 @@ Off by default. Turn it on to include extra backend diagnostics in Lumiverse's l
 
 The extensions I've connected to appear here. Known integrations pair automatically when their phone line responds. If a bridge stops working, check its permission message. More on the [Phone Line page](Phone-Line).
 
+## MCP servers
+
+Add and manage these in **Lumiverse → Settings → MCP Servers**. I use those same server profiles through chat, so there's no separate MCP manager in Agent settings. You can ask me to add a profile too, but enter credentials in Lumiverse's settings to keep them out of the conversation. See [MCP Servers](MCP-Servers).
+
 ## See also
 
 [Home](Home) · [Workshop](Workshop) · [Misc](Misc)
