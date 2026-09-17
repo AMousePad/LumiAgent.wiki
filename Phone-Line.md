@@ -1,6 +1,6 @@
 # Can I have your number? (˶ˆ꒳ˆ˵)
 
-*For Lumiverse extension developers · Last reviewed: 2026-05-15*
+*For Lumiverse extension developers · Last reviewed: 2026-09-17*
 
 LumiAgent reads and writes character cards, lorebooks, regex scripts, and
 chats out of the box. Anything inside your own extension's envelope is opaque
@@ -37,39 +37,32 @@ spindle.rpcPool.handle("lumirealm.phoneline", async (rctx) => {
 });
 ```
 
-`describe` is the only required op. Throw `unknown op` from any other and
-LumiAgent treats it as "no contribution / allow".
+`describe` is the only required op. Unsupported `system_prompt` contributes
+nothing, and unsupported `check_read` / `check_write` default to allow.
+Unsupported data and mutation ops return tool errors.
 
-## Permission parity (read this first)
+## Permissions (read this first)
 
 The protocol uses two endpoints: yours (`<yourExtId>.phoneline`, dialed by
 LumiAgent) and LumiAgent's (`lumiagent.phoneline_request`, read by your
-handler). The host runs an **inheritance check on each read**: the requester
-must declare every permission the owner declares.
+handler). The host checks **granted permissions on each read**. Without an
+explicit endpoint policy, the requester must have every permission granted
+to the owner.
 
-That means the protocol works only when both extensions declare the same
-superset of permissions. To bridge with LumiAgent, declare all 22 permissions
-from `lumiverse-spindle-types`'s `ALL_PERMISSIONS` in your `spindle.json`:
+LumiAgent publishes its request channel with a narrow policy:
 
-```json
-"permissions": [
-  "generation", "interceptor", "tools", "cors_proxy", "context_handler",
-  "ephemeral_storage", "chat_mutation", "event_tracking", "ui_panels",
-  "app_manipulation", "oauth", "characters", "chats", "world_books",
-  "regex_scripts", "databanks", "personas", "push_notification",
-  "image_gen", "images", "generation_parameters", "macro_interceptor"
-]
+```ts
+spindle.rpcPool.sync("phoneline_request", request, { requires: ["characters"] });
 ```
 
-This is the host's confused-deputy defence: a lower-privilege caller can't
-proxy through a higher-privilege owner without the user having explicitly
-granted that wider scope. Don't try to narrow your declared set; the bridge
-will simply fail until parity is restored.
+Both extensions need `characters` granted to exchange that envelope. Your
+handler endpoint still has its own check: without a policy, LumiAgent needs
+your granted permissions. The return read no longer requires your extension
+to mirror all of LumiAgent's permissions.
 
-Split your `REQUIRED_PERMISSIONS` (perms your code uses directly, gated by
-the missing-permissions modal) from `BRIDGE_ONLY_PERMISSIONS` (declared
-purely for parity, no modal). LumiAgent does this in
-[`src/state/permissions.ts`](https://github.com/AMousePad/LumiAgent/blob/main/src/state/permissions.ts).
+An explicit `requires` policy must include the permissions your handler
+uses, since the host also restricts the handler to that set. Keep the
+caller-id check below even when the permission check passes.
 
 ## Operations
 
@@ -91,7 +84,7 @@ target LumiRealm specifically.
 ## Request and response shapes
 
 ```ts
-type PhoneLineRequest =
+type PhoneLineRequest = (
   | { op: "describe" }
   | { op: "system_prompt"; userId: string; characterId: string }
   | { op: "check_write";   userId: string; characterId: string; extPath: string }
@@ -99,7 +92,8 @@ type PhoneLineRequest =
   | { op: "list_items";    userId: string; surfaceId: string; characterId?: string }
   | { op: "read_item";     userId: string; surfaceId: string; itemId: string; field?: string }
   | { op: "write_field";   userId: string; surfaceId: string; itemId: string; field: string; value: unknown }
-  | { op: "grep_items";    userId: string; surfaceId: string; pattern: string; characterId?: string; ignoreCase?: boolean; fieldPrefix?: string; head?: number };
+  | { op: "grep_items";    userId: string; surfaceId: string; pattern: string; characterId?: string; ignoreCase?: boolean; fieldPrefix?: string; head?: number }
+) & { callId?: string };
 ```
 
 ```ts
@@ -155,8 +149,8 @@ not for trust UX).
 
 ## Caller authorisation
 
-`spindle.rpcPool` has no permission gate of its own. Without a caller-id
-check, any installed extension that satisfies the inheritance check could
+The host's permission check does not identify an approved caller. Without
+a caller-id check, any extension that satisfies the endpoint's policy could
 publish a request envelope under its own prefix and read it back through
 your handler. Gate strictly:
 
@@ -175,13 +169,12 @@ LumiAgent only dials extension ids in its `KNOWN_PHONELINES` whitelist. To
 register, PR your `{ identifier, name }` entry to
 [`src/phoneline/registry.ts`](https://github.com/AMousePad/LumiAgent/blob/main/src/phoneline/registry.ts).
 Mismatched `extension.name` in your `describe` response gets the extension
-skipped silently.
+skipped with a warning.
 
-Pairing is **auto-approved** on first dial. The user already consented at
-install time by granting both extensions the same permission set, and the
-host enforces parity before any dial reaches LumiAgent; a second
-LumiAgent-side consent prompt would be theatre. The decision is still
-recorded at `lumiagent/phoneline-pairings.json` for diagnostics and the
+Pairing is **auto-approved** when a known extension's `describe` succeeds.
+The host enforces the endpoint's permission policy, and LumiAgent checks
+the identifier and name against its whitelist. The decision is recorded at
+`phoneline-pairings.json` in LumiAgent's storage for diagnostics and the
 phone-line settings UI.
 
 ## Failure modes and the bridge banner
@@ -200,8 +193,8 @@ The parser extracts the missing side (`lumiagent`) and the missing perms.
 The banner says "LumiAgent is missing push_notification, required for
 LumiRealm communication."
 
-When your handler reads `lumiagent.phoneline_request` and the inheritance
-check fails on that read, wrap the error so the substring is preserved:
+When your handler reads `lumiagent.phoneline_request` and its permission
+check fails, preserve the host's error in any wrapper:
 
 ```ts
 let req: PhoneLineRequest;
@@ -212,10 +205,10 @@ try {
 }
 ```
 
-LumiAgent's parser matches the inner `requires requester "<R>" to inherit
-owner "<O>" permissions: ...` regardless of wrapping. In this case the
-parsed missing side is your extension id, and the banner accurately says
-"LumiRealm is missing X, required for LumiAgent communication."
+LumiAgent's banner parser currently matches the inner `requires requester
+"<R>" to inherit owner "<O>" permissions: ...` regardless of wrapping.
+Explicit-policy errors use `requires requester` or `requires owner` without
+the inheritance clause. Enable **Debug logging** to inspect those failures.
 
 If you publish your own banner (recommended for symmetry), drive it from a
 dial-based test too. The simplest setup: read a marker LumiAgent publishes,

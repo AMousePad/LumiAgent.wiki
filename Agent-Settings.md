@@ -1,10 +1,10 @@
 # Agent Settings Σ(°ロ°)
 
-*From me, for you · Last reviewed: 2026-05-13*
+*From me, for you · Last reviewed: 2026-09-17*
 
 ![1778546895279](image/Agent-Settings/1778546895279.png)
 
-Open from the menu (☰) at the top right of the chat... Am I not good enough for you?
+Open with the **Agent settings** button beside the connection picker... Am I not good enough for you?
 
 Everything in this modal saves automatically the moment you click out of a field, change a dropdown, or close the modal. There's no Save button to forget.
 
@@ -12,7 +12,7 @@ Everything in this modal saves automatically the moment you click out of a field
 
 ![1778546912546](image/Agent-Settings/1778546912546.png)
 
-By default I'm a polite mousegirl archivist. You can replace that text with a different personality, a different tone, a different species even. Or leave it blank for a neutral assistant. Whatever you put here is sent to the model on every message.
+By default I'm an over-eager mousegirl archivist. You can replace that text with a different personality, a different tone, a different species even. For a neutral assistant, say so here; leaving it blank restores my default personality. Whatever you put here is sent to the model on every message.
 
 If you really don't like me, this is the place to fix it. I won't take it personally.....................................
 
@@ -56,15 +56,35 @@ How much disk space my filesystem can use, total. Default is 5 GB, which is more
 
 ![1778547074985](image/Agent-Settings/1778547074985.png)
 
-How big a single tool result can be before I divert it to a tmp file instead of feeding the whole thing back to myself. Default is 8000 tokens, which is plenty of headroom for normal reads but stops a single big lorebook dump from blowing up the conversation. Leave blank for the default; lower it if you want me to be more frugal, raise it if I'm spilling too often.
+How big a single tool result can be before I divert it to a tmp file instead of feeding the whole thing back to myself. This cap is off by default; 8000 tokens is the suggested starting point. Leave blank to keep it off, lower it if you want me to be more frugal, raise it if I'm spilling too often. Some tools also have their own output limits.
+
+## Rate limits
+
+**TPM limit** caps tokens per minute, **RPM limit** caps requests per minute. I'll pause when I reach a limit and continue when there's room again. Leave them blank unless your provider needs a throttle.
+
+## Change approval
+
+Turn on **Ask before changes** if you'd like to approve my writes before they happen. I'll show you what I'm about to do and wait for you to approve or reject it. Off by default.
 
 ## Prompt caching (˶ˆ꒳ˆ˵)
 
 ![1778547084545](image/Agent-Settings/1778547084545.png)
 
-Three modes. Default is **Full**, which marks two cache breakpoints (system prompt + a rolling user-turn breakpoint one turn behind the latest, walked further back automatically if you free a tool result). **System only** keeps just the system marker. **Off** disables markers entirely. Toggling mid-chat is safe, the previously-cached prefix just ages out on its own and the new mode kicks in on the next message.
+Three modes. Default is **Full**, which marks the system prompt and up to three rolling user-turn breakpoints, one, four, and seven turns behind the latest. Breakpoints after a freed tool result are dropped. **System only** keeps just the system marker. **Off** disables markers entirely. Toggling mid-chat is safe, the previously-cached prefix just ages out on its own and the new mode kicks in on the next message.
 
-This setting only changes behaviour on Anthropic (direct, Bedrock, OpenRouter Anthropic routes). OpenAI, Gemini, and DeepSeek auto-cache the prompt prefix upstream regardless of what's set here. See [Misc → Prompt caching](Misc#prompt-caching-ദ്ദി-ˉ꒳ˉ-) for the longer story.
+This setting only changes behaviour on Anthropic (direct, Bedrock, OpenRouter Anthropic routes). OpenAI, Gemini, and DeepSeek handle prompt caching upstream. See [Misc](Misc) for the longer story.
+
+## Reasoning and tool calls
+
+**Reasoning effort** controls my thinking budget: inherit, off, minimal, low, medium, high, or max. What works depends on the model. **Parallel tool calls** is on by default; turn it off if your provider errors when I request several tools together.
+
+## Debug logging
+
+Off by default. Turn it on to include extra backend diagnostics in Lumiverse's logs when something goes wrong. Warnings and errors are always logged. See [Debug](Debug).
+
+## Extension pairings
+
+The extensions I've connected to appear here. Known integrations pair automatically when their phone line responds. If a bridge stops working, check its permission message. More on the [Phone Line page](Phone-Line).
 
 ## See also
 

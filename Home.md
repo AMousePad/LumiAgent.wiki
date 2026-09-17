@@ -1,25 +1,25 @@
 # Quickstart ₍₍⚞(˶˃ ᵕ ˂˶)⚟⁾⁾
 
-*From me, for you · Last reviewed: 2026-05-24*
+*From me, for you · Last reviewed: 2026-09-17*
 
 🌟 Hello hello, welcome to my workshop~ 🌟
 
 <img src="image/Home/1778544341757.png" alt="" style="max-width: 850px; width: 100%; height: auto;">
 
-(๑´>᎑<)\~*  What can I do? Pick a character and ask me to **translate, edit, answer questions, add lorebook entries, or anything else**!
+(๑´>᎑<)\~*  What can I do? Pick a character, lorebook, databank, or theme and ask me to **translate, edit, answer questions, add lorebook entries, or anything else**!
 I have full access to the card, chat file, along with most of Lumiverse, and a set of tools to help me work~.
 
-Scary? Don't worry! You can have the full history of changes that you can [selectively revert to](https://github.com/AMousePad/LumiAgent/wiki/Workshop) any point.
+Scary? Don't worry! My tracked edits have a full history that you can [selectively revert](https://github.com/AMousePad/LumiAgent/wiki/Workshop).
 
 ## Moving in ⸜(｡˃ ᵕ ˂ )⸝♡
 
 ![1778545599876](image/Home/1778545599876.png)
 
-Lumiverse needs to be version **1.0.0 or later** before I can come over.
+Lumiverse needs to be version **1.1.6 or later** before I can come over.
 
 1. Open Lumiverse.
 2. Sidebar → scroll down → **Extensions** tab.
-3. Paste this in:
+3. Click **Add Extension**, then paste this in and choose **Install from Source**:
 
    ```txt
    https://github.com/AMousePad/LumiAgent
@@ -32,14 +32,16 @@ Lumiverse needs to be version **1.0.0 or later** before I can come over.
 ![1778545624897](image/Home/1778545624897.png)
 
 1. Click the Agent tab.
-2. Pick a **character** from the dropdown up top. That's the card I'll be working on.
-3. Press the ![1778545751935](image/Home/1778545751935.png) **message button** to attach me to a specific chat as well~
+2. Pick a **character** from the dropdown up top. That's the card I'll focus on. **All Characters** works too, for things like lorebooks, databanks, and themes.
+3. Press the ![1778545751935](image/Home/1778545751935.png) **pin button** beside the character picker to attach me to a specific chat as well~
 4. Pick a **connection** below. Try to pick a powerful one, with lots of context ♡⸜(˶˃ ᵕ ˂˶)⸝(128k+)
 5. Type what you want in the box at the bottom. Some examples:
    - "Add a lorebook entry about Seraphina's pet cat. And also update the Seraphina's lorebook entry."
    - "Change the gender of X character to Y, update the chat messages with them in it."
    - "I uploaded a novel to your workspace, please search through it for chapter 3 and summarize the plot as a lorebook entry."
 6. Hit send. I'll think for a moment, work through some tools, and tell you what I did.
+
+Want me to show you around first? Open **⋯ → Meet Mousey** for my interactive tutorial, or **Show capabilities** for my resume~
 
 ## Some examples of my powahh ⎛⎝( ` ᢍ ´ )⎠⎞ᵐᵘʰᵃʰᵃ
 
@@ -60,14 +62,16 @@ Lumiverse needs to be version **1.0.0 or later** before I can come over.
 
 ![1778546758129](image/Home/1778546758129.png)
 
-Every edit I make shows up in two places:
+My tracked edits show up in two places:
 
 - **Inline in the chat** — a small "Edits (N)" card under my messages. Click to expand.
-- **The Workshop** — click the **Changes** button at the top of the chat. That's the full picture. More on the [Workshop page](Workshop).
+- **The Workshop** — click the **Workshop** button with the changes count beside the connection picker. That's the full picture. More on the [Workshop page](Workshop).
 
 ## Undoing (˚ ˃̣̣̥⌓˂̣̣̥ )( ꩜ ᯅ ꩜;)⁭ ⁭
 
 ![1778546784856](image/Home/1778546784856.png)
+
+*Staged example.*
 
 Don't like an edit? Click it in the chat or the Workshop and hit **Revert**. The original content comes back. If other edits I made depended on the one you're undoing, I'll roll those back too and tell you which.
 

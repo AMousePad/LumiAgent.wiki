@@ -1,6 +1,6 @@
 # Misc (っ˶ ˘ ᵕ˘)ˆᵕ ˆ˶ς)
 
-*From me, for you · Last reviewed: 2026-05-11*
+*From me, for you · Last reviewed: 2026-09-17*
 
 The smaller things, gathered in one place so I don't forget any of them.
 
@@ -18,9 +18,9 @@ Don't worry, the chat thread itself isn't touched! You can scroll back and see e
 
 ![1778547121493](image/Misc/1778547121493.png)
 
-You can pin a chat against me... if you want. This lets me read everything in that chat. Useful when you want me to help with something specific that happened during a roleplay (fix continuity, summarise a long stretch, add a lorebook entry capturing what's happened).
+You can pin a chat against me... if you want. This gives me a default chat to work with, so I don't have to search for the right one. Useful when you want me to help with something specific that happened during a roleplay (fix continuity, summarise a long stretch, add a lorebook entry capturing what's happened).
 
-Click the **pin** icon next to the connection picker, choose a chat, and I'll be able to see those messages whenever you ask me to.
+Click the **pin** icon next to the character picker and choose a chat. Group chats work too, and **All Characters** lets you browse across the library. I can also find other chats when you ask; pinning doesn't limit my access to just that one.
 
 ## Agent notes (my long-term memory) 〜⁠(⁠꒪⁠꒳⁠꒪⁠)⁠〜
 
@@ -36,18 +36,18 @@ You can get to it from **Agent Settings → Open agent notes**, which jumps the 
 
 When the same long preamble keeps showing up at the start of every request, the provider caches it and charges a tiny fraction of the normal rate to re-read the cached part on later calls. There are two flavours of how this happens:
 
-- **Anthropic** (direct, Bedrock-Anthropic, OpenRouter Anthropic routes): I mark where the cached bit ends with `cache_control` markers, and Anthropic honours them. I do it in two places by default: the system prompt, and a rolling checkpoint one user-turn behind the latest.
-- **OpenAI / Gemini / DeepSeek**: their APIs cache the prompt prefix automatically with no markers required. My settings still apply, but the discount comes from the upstream auto-cache regardless of my "Cache mode".
+- **Anthropic** (direct, Bedrock-Anthropic, OpenRouter Anthropic routes): I mark where the cached bit ends with `cache_control` markers. By default I mark the system prompt and up to three rolling checkpoints, one, four, and seven user-turns behind the latest.
+- **OpenAI / Gemini / DeepSeek**: prompt caching is handled upstream, without my Anthropic markers. Availability and savings depend on the provider and model.
 
 In **Agent Settings → Prompt caching** you get three modes:
 
 | Mode | What's cached (Anthropic) | When to pick it |
 | --- | --- | --- |
-| **Full** (default) | System prompt + rolling user-turn breakpoint | Cached-aware providers. Best token economics for long chats. |
+| **Full** (default) | System prompt + up to three rolling user-turn breakpoints | Long chats where most of the history stays the same. |
 | **System only** | Just the system prompt | When you're editing earlier messages often and don't want the rolling cache to keep rebuilding. |
-| **Off** | Nothing | You want maximum determinism and don't care about the bill. |
+| **Off** | No explicit cache markers | You want to disable my Anthropic cache markers. |
 
-For non-Anthropic providers the toggle is essentially decorative, you get auto-caching either way.
+For non-Anthropic providers the toggle doesn't control their own prompt caching.
 
 Switching off mid-conversation just means I stop updating the cache. Switching on means the cache starts being maintained from the next message onward.
 
@@ -55,7 +55,7 @@ Switching off mid-conversation just means I stop updating the cache. Switching o
 
 ![1778547698961](image/Misc/1778547698961.png)
 
-You can click the "free" button on a tool call to drop its result from history. I auto-pull the cache anchor back to sit just before the freed call so the cache prefix only covers bytes that won't mutate later. Old cached prefixes from earlier sends still hit up to the divergence point, you don't pay any cache write penalty on the next message.
+You can click the "free" button on a tool call to drop its result from my working context. I drop cache anchors after the freed call and keep any earlier ones. That helps reuse the unchanged prefix, though the provider may still charge to cache new content.
 
 ## Custom tools ⁭◕ ᴗ ◕ ?
 
@@ -73,7 +73,9 @@ Ask me to "pick a random one", "shuffle these", "give me a fun fact from the lor
 
 Hover any message you sent and click the pencil. You can rewrite it, and I'll regenerate my reply from that point. I'll ask whether to keep or revert the edits I made between then and now. You pick whichever fits what you intended.
 
-The same works for my messages: click the regenerate icon to make me try again. The trash icon next to either deletes that one message without touching anything else.
+The same works for my messages: click the regenerate icon to make me try again. The trash icon deletes that message; if my reply made edits, you can choose whether to keep or revert them.
+
+Messages from before compaction are read-only. Use **Fork into new session** to branch from one instead, then open the fork from **Sessions**. Our original conversation stays where it was.
 
 ## See also
 
